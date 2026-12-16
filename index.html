@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>크리스마스 계산기</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d3b2e; color: #fff8e7; font-family: sans-serif; }
+  main { width: min(360px, calc(100% - 24px)); }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  .screen { background: #f3e2b3; color: #1a1a1a; border-radius: 12px; min-height: 72px; padding: 12px; text-align: right; font-size: 32px; overflow: auto; }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  button { font-size: 20px; padding: 16px 0; border: 0; border-radius: 12px; background: #1f6b4a; color: white; }
+  button.op { background: #b42318; }
+  button.eq { background: #e0b15a; color: #1a1a1a; }
+</style>
+<main>
+  <h1>크리스마스 계산기</h1>
+  <div class="screen" id="screen">0</div>
+  <div class="keys">
+    <button data-k="C">C</button><button data-k="⌫">⌫</button><button class="op" data-k="/">÷</button><button class="op" data-k="*">×</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="-">−</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="+">+</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="eq" data-k="=">=</button>
+    <button data-k="0">0</button><button data-k=".">.</button>
+  </div>
+</main>
+<script>
+const screen = document.querySelector("#screen");
+let cur = "0", prev = "", op = "";
+function show(v) { screen.textContent = v; }
+function num(ch) {
+  if (ch === "." && cur.includes(".")) return;
+  cur = cur === "0" && ch !== "." ? ch : cur + ch;
+  show(cur);
+}
+function calc() {
+  if (op === "" || prev === "") return cur;
+  const a = Number(prev), b = Number(cur);
+  if (op === "/" && b === 0) return "0으로 나눌 수 없습니다";
+  const n = { "+": a + b, "-": a - b, "*": a * b, "/": a / b }[op];
+  return String(Math.round(n * 1e10) / 1e10);
+}
+function press(k) {
+  if (k >= "0" && k <= "9" || k === ".") { num(k); return; }
+  if (k === "C") { cur = "0"; prev = ""; op = ""; show(cur); return; }
+  if (k === "⌫") { cur = cur.length > 1 ? cur.slice(0, -1) : "0"; show(cur); return; }
+  if ("+-*/".includes(k)) {
+    if (prev !== "" && op !== "") { cur = calc(); show(cur); if (Number.isNaN(Number(cur))) { prev = ""; op = ""; return; } }
+    prev = cur; op = k; cur = "0"; return;
+  }
+  if (k === "=" || k === "Enter") { cur = calc(); prev = ""; op = ""; show(cur); }
+}
+document.querySelector(".keys").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b) press(b.dataset.k);
+});
+document.addEventListener("keydown", (e) => {
+  const k = e.key === "Enter" ? "=" : e.key === "Escape" ? "C" : e.key === "Backspace" ? "⌫" : e.key;
+  if ("0123456789.+-*/=C⌫".includes(k)) press(k);
+});
+</script>
